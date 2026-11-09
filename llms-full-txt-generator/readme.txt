@@ -3,8 +3,7 @@ Contributors: rankth
 Tags: llms, txt, generator, AI, seo
 Requires at least: 5.0
 Tested up to: 7.0
-Stable tag: 2.1.2
-Requires PHP: 8.0
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,7 +113,21 @@ Description: Description or summary of the document
 
 textThis structured format helps AI systems better understand your media content.
 
+== External services ==
+
+This plugin connects to the Acowebs Feedback API (https://audience.acowebs.com), run by Acowebs. Nothing is sent on activation, on page load or in the background; data is sent only when an administrator chooses to send it.
+
+* **Deactivation feedback** – When you deactivate the plugin, an optional popup asks why. Data is sent only if you click "Send & deactivate": the reason you picked and any details you typed, your site address, site name and language, the plugin name, edition and version, and your WordPress, WooCommerce and PHP versions. Your name and email are included only while "Acowebs can contact me about this feedback" is ticked. "Skip & deactivate" sends nothing.
+* **Newsletter** – A dismissible notice on the Dashboard and the plugin's settings page offers the Acowebs newsletter. Data is sent only if you click "Subscribe": your email, your first name (optional), your site address and site name, and the plugin name and edition. "Not now" or the close button hides the notice (until the plugin is deactivated and reactivated) and sends nothing.
+
+Privacy policy: https://acowebs.com/privacy-policy/
+
 == Changelog ==
+
+= 2.1.3 =
+* Added - Optional deactivation feedback popup. Your answer is sent only if you click "Send & deactivate", and you can untick the contact box to send it anonymously.
+* Added - Dismissible Acowebs newsletter notice on the Dashboard and the plugin's settings page.
+* Updated - The warning that deactivation deletes the generated `llms.txt` and `llms-full.txt` files now appears inside the deactivation popup.
 
 = 2.1.2 =
 * Added - Warning message displayed before deactivating the plugin to inform users that the generated `llms.txt` and `llms-full.txt` files will be deleted.
@@ -201,6 +214,9 @@ Fixed – Company email field editing issue: the custom company email is now cor
 * Initial release.
 
 == Upgrade Notice ==
+
+= 2.1.3 =
+Adds an optional deactivation feedback popup and an Acowebs newsletter notice. Nothing is sent unless you click Send or Subscribe.
 
 = 2.0.0 =
 This version improves the initial setup by excluding media files by default and adds better error handling. No action required for existing installations as your current settings will be preserved.

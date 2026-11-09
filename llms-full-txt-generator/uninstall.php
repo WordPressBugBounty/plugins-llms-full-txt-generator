@@ -52,3 +52,6 @@ $options_to_delete = [
 foreach ($options_to_delete as $option) {
     delete_option($option);
 }
+
+// Newsletter notice answered/dismissed flag (all users)
+delete_metadata('user', 0, 'llms_newsletter_optin_done', '', true);
