@@ -57,7 +57,7 @@ $llms_id = 'acofb-' . $prefix;
 				</fieldset>
 
 				<div class="acofb-contact">
-					<input class="acofb-check" type="checkbox" name="consent" id="<?php echo esc_attr( $llms_id ); ?>-contact" value="1" checked>
+					<input class="acofb-check" type="checkbox" name="consent" id="<?php echo esc_attr( $llms_id ); ?>-contact" value="1">
 					<label class="acofb-check-label" for="<?php echo esc_attr( $llms_id ); ?>-contact" data-api-field="consent"><?php esc_html_e( 'Acowebs can contact me about this feedback', 'llms-full-txt-generator' ); ?></label>
 					<div class="acofb-contact-fields">
 						<div class="acofb-field" data-api-field="name">

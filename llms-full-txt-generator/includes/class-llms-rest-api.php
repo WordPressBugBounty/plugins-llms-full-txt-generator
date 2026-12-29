@@ -147,7 +147,9 @@ private function get_settings() {
 
         update_option('llms_full_txt_generator_post_types', $selected);
         update_option('llms_full_txt_generator_post_types_order', implode(',', $order));
-        update_option('llms_full_txt_generator_files_to_generate', array_column($data['filesToGenerate'] ?? [], 'value'));
+        $checked_files = array_filter($data['filesToGenerate'] ?? [], fn($f) => !empty($f['checked']));
+        $files = array_values(array_intersect(['llms.txt', 'llms-full.txt'], array_column($checked_files, 'value')));
+        update_option('llms_full_txt_generator_files_to_generate', $files);
 
         update_option('llms_full_txt_generator_include_excerpt', !empty($data['includeExcerpt']));
         update_option('llms_full_txt_generator_include_urls', sanitize_textarea_field($data['includeUrls'] ?? ''));
@@ -169,18 +171,32 @@ private function get_settings() {
     public function generate($req)
     {
 
-        $files = $req->get_param('files') ?? [];
+        $files = (array) ($req->get_param('files') ?? []);
         $allowed = ['llms.txt', 'llms-full.txt'];
-        $files = array_intersect($files, $allowed);
+        $files = array_values(array_intersect($allowed, $files));
 
         if (empty($files)) {
             return new WP_Error('invalid_files', 'Invalid file selection.', ['status' => 400]);
         }
 
+        // Scheduled updates use the same selection
+        update_option('llms_full_txt_generator_files_to_generate', $files);
+
         try {
             do_action('llms_txt_generator_auto_update', $files);
-            return ['success' => true, 'files' => array_values($files)];
-        } catch (Exception $e) {
+
+            $failed = LLMS_Generator::get_failed_files();
+            if ($failed) {
+                return new WP_Error(
+                    'write_failed',
+                    /* translators: %s: file names */
+                    sprintf(__('Could not write %s. Check that the site root folder is writable.', 'llms-full-txt-generator'), implode(', ', $failed)),
+                    ['status' => 500]
+                );
+            }
+
+            return ['success' => true, 'files' => $files];
+        } catch (Throwable $e) {
             return new WP_Error('generate_failed', $e->getMessage(), ['status' => 500]);
         }
     }
@@ -194,7 +210,9 @@ private function get_settings() {
 
         $path = LLMS_Generator::get_root_directory() . $file;
         if (file_exists($path) && is_file($path)) {
-            @unlink($path);
+            if (!@unlink($path)) {
+                return new WP_Error('delete_failed', __('Could not delete the file. Check the file permissions.', 'llms-full-txt-generator'), ['status' => 500]);
+            }
         }
 
         return ['deleted' => $file];

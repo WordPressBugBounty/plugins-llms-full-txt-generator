@@ -2,21 +2,21 @@
 /*
 Plugin Name: LLMS Full TXT Generator
 Description: Automatically generates llms.txt and llms-full.txt files in the root directory of your WordPress website. Supports SEO settings from WordPress core, Yoast SEO, Rank Math, SEOPress, and All in One SEO.
-Version: 2.1.3
+Version: 2.1.4
 Author: rankth
 License: GPL v2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: llms-full-txt-generator
-Tested up to: 7.0
+Tested up to: 7.2
  WC requires at least: 4.0.0
- WC tested up to: 11.2
+ WC tested up to: 11.4
 
 
 */
 
 if (!defined('ABSPATH')) exit;
 
-define('LLMS_PLUGIN_VERSION', '2.1.3');
+define('LLMS_PLUGIN_VERSION', '2.1.4');
 define('LLMS_PLUGIN_FILE', __FILE__);
 define('LLMS_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('LLMS_PLUGIN_URL', plugin_dir_url(__FILE__));

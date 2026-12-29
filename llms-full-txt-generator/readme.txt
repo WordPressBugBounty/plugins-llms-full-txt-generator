@@ -2,8 +2,8 @@
 Contributors: rankth
 Tags: llms, txt, generator, AI, seo
 Requires at least: 5.0
-Tested up to: 7.0
-Stable tag: 2.1.3
+Tested up to: 7.2
+Stable tag: 2.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -124,8 +124,17 @@ Privacy policy: https://acowebs.com/privacy-policy/
 
 == Changelog ==
 
+= 2.1.4 =
+* Updated - Tested up to WordPress 7.2 and WooCommerce 11.4.
+* Fixed - Automatic updates were not scheduled when a frequency was chosen on the first save, or after reactivating the plugin.
+* Fixed - Scheduled updates now generate only the selected files.
+* Fixed - An error is now shown when a file cannot be written or deleted, instead of a success message.
+* Fixed - WooCommerce "Invalid plugin file" log errors and the missing cart and checkout blocks compatibility declaration.
+* Fixed - HTML entities such as `&#8217;` no longer appear in the generated files.
+* Removed - Unused scripts loaded from an external CDN on the settings page.
+
 = 2.1.3 =
-* Added - Optional deactivation feedback popup. Your answer is sent only if you click "Send & deactivate", and you can untick the contact box to send it anonymously.
+* Added - Optional deactivation feedback popup.
 * Added - Dismissible Acowebs newsletter notice on the Dashboard and the plugin's settings page.
 * Updated - The warning that deactivation deletes the generated `llms.txt` and `llms-full.txt` files now appears inside the deactivation popup.
 

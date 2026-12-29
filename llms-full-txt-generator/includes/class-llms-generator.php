@@ -5,11 +5,17 @@ class LLMS_Generator
 {
     private $cron_hook;
 
+    /** Files the last generation run could not write. */
+    private static $failed_files = [];
+
     public function __construct($cron_hook)
     {
         $this->cron_hook = $cron_hook;
         add_action($this->cron_hook, [$this, 'generate_llms_txt_files']);
         add_action('update_option_llms_full_txt_generator_update_frequency', [$this, 'handle_frequency'], 10, 2);
+        // The first save creates the option, which fires add_option_* (name, value) instead of update_option_*.
+        add_action('add_option_llms_full_txt_generator_update_frequency', [$this, 'handle_frequency'], 10, 2);
+        add_action('init', [$this, 'ensure_schedule']);
 
         // Register dynamic rewrite rules & fallback template redirect
         add_action('init', [$this, 'add_rewrite_rules']);
@@ -233,11 +239,27 @@ class LLMS_Generator
             return '';
         }
 
-        $content = wp_strip_all_tags($rendered);
-        $content = preg_replace('/<!--.*?-->/s', '', $content);
+        $content = preg_replace('/<!--.*?-->/s', '', $rendered);
+        $content = $this->to_plain_text($content);
         $content = trim(preg_replace('/\n{3,}/', "\n\n", $content));
 
         return $content;
+    }
+
+    /**
+     * Strip tags and decode HTML entities (the generated files are plain text, not HTML)
+     */
+    private function to_plain_text($html)
+    {
+        return html_entity_decode(wp_strip_all_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /**
+     * Files the last generation run could not write
+     */
+    public static function get_failed_files()
+    {
+        return self::$failed_files;
     }
 
     /**
@@ -295,8 +317,8 @@ class LLMS_Generator
         $output = [];
 
         try {
-            $site_name = get_bloginfo('name');
-            $site_desc = get_bloginfo('description');
+            $site_name = $this->to_plain_text(get_bloginfo('name'));
+            $site_desc = $this->to_plain_text(get_bloginfo('description'));
             $admin_email = get_option('llms_full_txt_generator_admin_email', get_option('admin_email'));
 
             $header = "# {$site_name}\n\n";
@@ -381,7 +403,7 @@ class LLMS_Generator
                         $content = $this->get_rendered_post_content($post);
 
                         $items_by_type[$label][] = [
-                            'title'   => get_the_title($post) ?: '(No Title)',
+                            'title'   => $this->to_plain_text(get_the_title($post)) ?: '(No Title)',
                             'url'     => $permalink,
                             'content' => $content,
                         ];
@@ -460,18 +482,21 @@ class LLMS_Generator
 
         $content_data = $this->build_content_data($files_to_generate);
 
-        if (isset($content_data['llms.txt'])) {
-            $this->write_file_atomically($llms_txt_path, $content_data['llms.txt']);
+        self::$failed_files = [];
+
+        if (isset($content_data['llms.txt']) && !$this->write_file_atomically($llms_txt_path, $content_data['llms.txt'])) {
+            self::$failed_files[] = 'llms.txt';
         }
 
-        if (isset($content_data['llms-full.txt'])) {
-            $this->write_file_atomically($llms_full_txt_path, $content_data['llms-full.txt']);
+        if (isset($content_data['llms-full.txt']) && !$this->write_file_atomically($llms_full_txt_path, $content_data['llms-full.txt'])) {
+            self::$failed_files[] = 'llms-full.txt';
         }
 
         if (function_exists('add_settings_error')) {
             $generated = [];
             if (in_array('llms.txt', $files_to_generate)) $generated[] = 'llms.txt';
             if (in_array('llms-full.txt', $files_to_generate)) $generated[] = 'llms-full.txt';
+            $generated = array_values(array_diff($generated, self::$failed_files));
 
             if ($generated) {
                 $msg = count($generated) === 1
@@ -555,6 +580,17 @@ class LLMS_Generator
         }
 
         return false;
+    }
+
+    /**
+     * Restore a missing auto-update event, e.g. after the plugin was deactivated and reactivated
+     */
+    public function ensure_schedule()
+    {
+        $frequency = get_option('llms_full_txt_generator_update_frequency', 'manual');
+        if ($frequency && $frequency !== 'manual' && !wp_next_scheduled($this->cron_hook)) {
+            wp_schedule_event(time(), $frequency, $this->cron_hook);
+        }
     }
 
     public function handle_frequency($old, $new)

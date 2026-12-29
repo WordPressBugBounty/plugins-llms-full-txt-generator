@@ -63,10 +63,6 @@ class LLMS_Admin {
 
         wp_enqueue_script('llms-react');
         wp_enqueue_style('llms-react', LLMS_BUILD_URL . '/index.css', [], $version);
-
-        wp_enqueue_script('dnd-kit-core', 'https://cdn.jsdelivr.net/npm/@dnd-kit/core@6.0.8/dist/core.umd.js', [], '6.0.8', true);
-        wp_enqueue_script('dnd-kit-sortable', 'https://cdn.jsdelivr.net/npm/@dnd-kit/sortable@7.0.2/dist/sortable.umd.js', ['dnd-kit-core'], '7.0.2', true);
-        wp_enqueue_script('dnd-kit-utilities', 'https://cdn.jsdelivr.net/npm/@dnd-kit/utilities@3.2.1/dist/utilities.umd.js', ['dnd-kit-core'], '3.2.1', true);
     }
 
     public function init_settings() {
